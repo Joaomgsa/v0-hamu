@@ -1,6 +1,5 @@
-import type { Metadata } from 'next'
+import type { Metadata, Viewport } from 'next'
 import { Geist, Geist_Mono } from 'next/font/google'
-import { Analytics } from '@vercel/analytics/next'
 import './globals.css'
 
 const _geist = Geist({ subsets: ["latin"] });
@@ -12,6 +11,9 @@ export const metadata: Metadata = {
   generator: 'v0.app',
   keywords: ['gestão jurídica', 'processos trabalhistas', 'compliance', 'legal tech', 'advogado', 'CLT'],
   authors: [{ name: 'Hamu Brasil' }],
+}
+
+export const viewport: Viewport = {
   themeColor: '#1b5e88',
 }
 
@@ -22,9 +24,8 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="pt-BR" className="dark">
-      <body className="font-sans antialiased">
+      <body className={`${_geist.className} ${_geistMono.className} font-sans antialiased`}>
         {children}
-        <Analytics />
       </body>
     </html>
   )

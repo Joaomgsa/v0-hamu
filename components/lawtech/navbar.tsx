@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import Link from "next/link"
 import {
   Scale,
   Search,
@@ -17,8 +18,10 @@ import {
   Building2,
 } from "lucide-react"
 
+import type { AppSessionUser } from "@/lib/auth/roles"
+
 const navLinks = [
-  { label: "Processos", href: "#processos", icon: LayoutDashboard },
+  { label: "Processos", href: "/cases", icon: LayoutDashboard },
   { label: "Prazos", href: "#prazos", icon: Clock },
   { label: "Audiências", href: "#audiencias", icon: CalendarDays },
   { label: "Documentos", href: "#documentos", icon: FileText },
@@ -26,8 +29,18 @@ const navLinks = [
   { label: "Configurações", href: "#configuracoes", icon: Settings },
 ]
 
-export function Navbar() {
+type NavbarProps = {
+  user?: AppSessionUser
+}
+
+export function Navbar({ user }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false)
+  const initials = user?.name
+    ?.split(" ")
+    .slice(0, 2)
+    .map((name) => name[0])
+    .join("")
+    .toUpperCase()
 
   return (
     <nav className="fixed top-0 left-0 right-0 z-50 bg-card/95 backdrop-blur-sm border-b border-border shadow-sm">
@@ -46,14 +59,14 @@ export function Navbar() {
           {/* Desktop Nav */}
           <div className="hidden lg:flex items-center gap-0.5 flex-1 justify-center">
             {navLinks.map((link) => (
-              <a
+              <Link
                 key={link.label}
                 href={link.href}
                 className="flex items-center gap-1.5 px-3 py-2 text-sm text-muted-foreground hover:text-foreground hover:bg-secondary rounded-md transition-colors"
               >
                 <link.icon className="w-3.5 h-3.5" />
                 {link.label}
-              </a>
+              </Link>
             ))}
           </div>
 
@@ -86,14 +99,33 @@ export function Navbar() {
               <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-status-critical rounded-full border border-card" />
             </button>
 
-            {/* User Avatar */}
-            <button className="flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-secondary transition-colors">
-              <div className="w-7 h-7 bg-primary rounded-full flex items-center justify-center text-[11px] font-bold text-primary-foreground">
-                MF
+            {user ? (
+              <div className="flex items-center gap-2">
+                <button className="flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-secondary transition-colors">
+                  <div className="w-7 h-7 bg-primary rounded-full flex items-center justify-center text-[11px] font-bold text-primary-foreground">
+                    {initials ?? "US"}
+                  </div>
+                  <div className="text-left">
+                    <span className="block text-sm font-medium text-foreground leading-none">{user.name}</span>
+                    <span className="text-[11px] text-muted-foreground">{user.role}</span>
+                  </div>
+                  <ChevronDown className="w-3 h-3 text-muted-foreground" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    window.location.href = "/api/logout"
+                  }}
+                  className="px-3 py-1.5 text-sm border border-border rounded-lg hover:bg-secondary transition-colors"
+                >
+                  Sair
+                </button>
               </div>
-              <span className="text-sm font-medium text-foreground">Dr. Marcos</span>
-              <ChevronDown className="w-3 h-3 text-muted-foreground" />
-            </button>
+            ) : (
+              <Link href="/login" className="px-3 py-1.5 text-sm border border-border rounded-lg hover:bg-secondary transition-colors">
+                Entrar
+              </Link>
+            )}
           </div>
 
           {/* Mobile menu toggle */}
@@ -119,7 +151,7 @@ export function Navbar() {
             />
           </div>
           {navLinks.map((link) => (
-            <a
+            <Link
               key={link.label}
               href={link.href}
               className="flex items-center gap-2 px-3 py-2 text-sm text-muted-foreground hover:text-foreground hover:bg-secondary rounded-md transition-colors"
@@ -127,8 +159,28 @@ export function Navbar() {
             >
               <link.icon className="w-4 h-4" />
               {link.label}
-            </a>
+            </Link>
           ))}
+
+          {user ? (
+            <button
+              type="button"
+              onClick={() => {
+                window.location.href = "/api/logout"
+              }}
+              className="w-full mt-3 px-3 py-2 text-sm border border-border rounded-lg hover:bg-secondary transition-colors text-left"
+            >
+              Sair ({user.name})
+            </button>
+          ) : (
+            <Link
+              href="/login"
+              className="block mt-3 px-3 py-2 text-sm border border-border rounded-lg hover:bg-secondary transition-colors"
+              onClick={() => setMobileOpen(false)}
+            >
+              Entrar
+            </Link>
+          )}
         </div>
       )}
     </nav>

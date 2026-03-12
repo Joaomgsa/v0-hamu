@@ -6,11 +6,14 @@ import { ValueHighlights } from '@/components/lawtech/value-highlights';
 import { WorkflowSection } from '@/components/lawtech/workflow-section';
 import { ComplianceSection } from '@/components/lawtech/compliance-section';
 import { Footer } from '@/components/lawtech/footer';
+import { auth } from '@/auth';
 
-export default function Home() {
+export default async function Home() {
+  const session = await auth();
+
   return (
     <main className="min-h-screen bg-background">
-      <Navbar />
+      <Navbar user={session?.user} />
       <HeroSection />
       <DashboardSection />
       <FeaturesGrid />
