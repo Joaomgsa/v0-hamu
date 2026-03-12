@@ -191,9 +191,9 @@ function KpiCard({ title, value, subtitle, trend, trendUp, icon: Icon, status = 
         <div
           className={`w-10 h-10 rounded-lg flex items-center justify-center shrink-0 ${
             status === "critical"
-              ? "bg-red-50 text-red-600"
+              ? "bg-red-500/15 text-red-400"
               : status === "warning"
-              ? "bg-amber-50 text-amber-600"
+              ? "bg-amber-500/15 text-amber-400"
               : "bg-secondary text-primary"
           }`}
         >
@@ -203,7 +203,7 @@ function KpiCard({ title, value, subtitle, trend, trendUp, icon: Icon, status = 
       {trend && (
         <div
           className={`mt-3 flex items-center gap-1 text-xs font-medium ${
-            trendUp ? "text-emerald-600" : "text-red-600"
+            trendUp ? "text-emerald-400" : "text-red-400"
           }`}
         >
           {trendUp ? <ArrowUpRight className="w-3.5 h-3.5" /> : <ArrowDownRight className="w-3.5 h-3.5" />}
@@ -215,9 +215,9 @@ function KpiCard({ title, value, subtitle, trend, trendUp, icon: Icon, status = 
 }
 
 const prazoStatusClasses: Record<string, string> = {
-  critical: "bg-red-50 text-red-700 border border-red-200",
-  warning: "bg-amber-50 text-amber-700 border border-amber-200",
-  normal: "bg-emerald-50 text-emerald-700 border border-emerald-200",
+  critical: "bg-red-500/15 text-red-400 border border-red-500/30",
+  warning: "bg-amber-500/15 text-amber-400 border border-amber-500/30",
+  normal: "bg-emerald-500/15 text-emerald-400 border border-emerald-500/30",
 }
 const prazoStatusLabels: Record<string, string> = {
   critical: "Crítico",
@@ -226,16 +226,16 @@ const prazoStatusLabels: Record<string, string> = {
 }
 
 const riscoClasses: Record<string, string> = {
-  Alto: "bg-red-50 text-red-700",
-  Médio: "bg-amber-50 text-amber-700",
-  Baixo: "bg-emerald-50 text-emerald-700",
+  Alto: "bg-red-500/15 text-red-400",
+  Médio: "bg-amber-500/15 text-amber-400",
+  Baixo: "bg-emerald-500/15 text-emerald-400",
 }
 
 const statusProcessoClasses: Record<string, string> = {
-  "Em andamento": "bg-blue-50 text-blue-700",
-  "Ag. audiência": "bg-amber-50 text-amber-700",
-  "Em recurso": "bg-purple-50 text-purple-700",
-  "Acordo": "bg-emerald-50 text-emerald-700",
+  "Em andamento": "bg-blue-500/15 text-blue-400",
+  "Ag. audiência": "bg-amber-500/15 text-amber-400",
+  "Em recurso": "bg-violet-500/15 text-violet-400",
+  "Acordo": "bg-emerald-500/15 text-emerald-400",
 }
 
 // ─── Main component ────────────────────────────────────────────────────────────
@@ -333,30 +333,31 @@ export function DashboardSection() {
                 <h3 className="text-sm font-semibold text-foreground">Evolução de Processos</h3>
                 <p className="text-xs text-muted-foreground mt-0.5">Set/2024 – Mar/2025</p>
               </div>
-              <span className="text-xs font-semibold text-emerald-600 bg-emerald-50 px-2 py-1 rounded-full">
+              <span className="text-xs font-semibold text-emerald-400 bg-emerald-500/15 px-2 py-1 rounded-full">
                 +23% acumulado
               </span>
             </div>
             <ResponsiveContainer width="100%" height={180}>
               <LineChart data={evolucaoData} margin={{ top: 5, right: 10, left: -20, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e2eaf0" />
-                <XAxis dataKey="mes" tick={{ fontSize: 11, fill: "#8fa3b4" }} tickLine={false} axisLine={false} />
-                <YAxis tick={{ fontSize: 11, fill: "#8fa3b4" }} tickLine={false} axisLine={false} domain={[190, 260]} />
+                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.08)" />
+                <XAxis dataKey="mes" tick={{ fontSize: 11, fill: "#7a95ad" }} tickLine={false} axisLine={false} />
+                <YAxis tick={{ fontSize: 11, fill: "#7a95ad" }} tickLine={false} axisLine={false} domain={[190, 260]} />
                 <Tooltip
                   contentStyle={{
-                    background: "#fff",
-                    border: "1px solid #e2eaf0",
+                    background: "#1a2a3a",
+                    border: "1px solid rgba(255,255,255,0.12)",
                     borderRadius: "8px",
                     fontSize: "12px",
+                    color: "#e2eaf0",
                   }}
                   formatter={(v) => [`${v} processos`, "Ativos"]}
                 />
                 <Line
                   type="monotone"
                   dataKey="processos"
-                  stroke="#1b5e88"
+                  stroke="#5bafd4"
                   strokeWidth={2.5}
-                  dot={{ fill: "#1b5e88", r: 4 }}
+                  dot={{ fill: "#5bafd4", r: 4 }}
                   activeDot={{ r: 6 }}
                 />
               </LineChart>
@@ -371,26 +372,27 @@ export function DashboardSection() {
             </div>
             <ResponsiveContainer width="100%" height={180}>
               <BarChart data={statusData} layout="vertical" margin={{ top: 0, right: 10, left: 10, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e2eaf0" horizontal={false} />
-                <XAxis type="number" tick={{ fontSize: 11, fill: "#8fa3b4" }} tickLine={false} axisLine={false} />
+                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.08)" horizontal={false} />
+                <XAxis type="number" tick={{ fontSize: 11, fill: "#7a95ad" }} tickLine={false} axisLine={false} />
                 <YAxis
                   type="category"
                   dataKey="status"
-                  tick={{ fontSize: 11, fill: "#8fa3b4" }}
+                  tick={{ fontSize: 11, fill: "#7a95ad" }}
                   tickLine={false}
                   axisLine={false}
                   width={78}
                 />
                 <Tooltip
                   contentStyle={{
-                    background: "#fff",
-                    border: "1px solid #e2eaf0",
+                    background: "#1a2a3a",
+                    border: "1px solid rgba(255,255,255,0.12)",
                     borderRadius: "8px",
                     fontSize: "12px",
+                    color: "#e2eaf0",
                   }}
                   formatter={(v) => [`${v} processos`, ""]}
                 />
-                <Bar dataKey="total" fill="#1b5e88" radius={[0, 4, 4, 0]} />
+                <Bar dataKey="total" fill="#5bafd4" radius={[0, 4, 4, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -405,7 +407,7 @@ export function DashboardSection() {
                 <Clock className="w-4 h-4 text-primary" />
                 <h3 className="text-sm font-semibold text-foreground">Próximos Prazos</h3>
               </div>
-              <span className="text-[10px] font-semibold text-red-600 bg-red-50 px-2 py-0.5 rounded-full border border-red-200">
+              <span className="text-[10px] font-semibold text-red-400 bg-red-500/15 px-2 py-0.5 rounded-full border border-red-500/30">
                 2 críticos
               </span>
             </div>
@@ -521,10 +523,10 @@ export function DashboardSection() {
                 <div
                   className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
                     a.nivel === "critical"
-                      ? "bg-red-50 text-red-600"
+                      ? "bg-red-500/15 text-red-400"
                       : a.nivel === "warning"
-                      ? "bg-amber-50 text-amber-600"
-                      : "bg-emerald-50 text-emerald-600"
+                      ? "bg-amber-500/15 text-amber-400"
+                      : "bg-emerald-500/15 text-emerald-400"
                   }`}
                 >
                   <a.icon className="w-4 h-4" />
@@ -535,10 +537,10 @@ export function DashboardSection() {
                     <span
                       className={`text-[9px] font-bold px-1.5 py-0.5 rounded uppercase tracking-wide ${
                         a.nivel === "critical"
-                          ? "bg-red-100 text-red-700"
+                          ? "bg-red-500/15 text-red-400"
                           : a.nivel === "warning"
-                          ? "bg-amber-100 text-amber-700"
-                          : "bg-emerald-100 text-emerald-700"
+                          ? "bg-amber-500/15 text-amber-400"
+                          : "bg-emerald-500/15 text-emerald-400"
                       }`}
                     >
                       {a.nivel === "critical" ? "Crítico" : a.nivel === "warning" ? "Atenção" : "Normal"}
