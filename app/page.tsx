@@ -1,0 +1,23 @@
+import { Navbar } from '@/components/lawtech/navbar';
+import { Hero } from '@/components/lawtech/hero';
+import { DashboardSection } from '@/components/lawtech/dashboard-section';
+import { FeaturesGrid } from '@/components/lawtech/features-grid';
+import { ValueHighlights } from '@/components/lawtech/value-highlights';
+import { WorkflowSection } from '@/components/lawtech/workflow-section';
+import { ComplianceSection } from '@/components/lawtech/compliance-section';
+import { Footer } from '@/components/lawtech/footer';
+
+export default function Home() {
+  return (
+    <main className="min-h-screen bg-background">
+      <Navbar />
+      <Hero />
+      <DashboardSection />
+      <FeaturesGrid />
+      <ValueHighlights />
+      <WorkflowSection />
+      <ComplianceSection />
+      <Footer />
+    </main>
+  );
+}
