@@ -1,0 +1,15 @@
+FROM node:22-alpine
+
+WORKDIR /app
+
+# Evita prompt do Corepack e garante pnpm disponível no container.
+RUN npm install -g pnpm@10.32.1
+
+ENV NODE_ENV=development
+ENV NEXT_TELEMETRY_DISABLED=1
+ENV CHOKIDAR_USEPOLLING=true
+ENV WATCHPACK_POLLING=true
+
+EXPOSE 3000
+
+CMD ["sh", "-lc", "pnpm install --no-frozen-lockfile && pnpm dev --hostname 0.0.0.0 --port 3000"]
