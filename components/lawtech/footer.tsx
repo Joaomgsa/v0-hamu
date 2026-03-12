@@ -31,7 +31,7 @@ export function Footer() {
             {/* Brand */}
             <div className="md:col-span-1">
               <div className="font-bold text-xl text-primary mb-4">
-                LawTech Brasil
+                Hamu Brasil
               </div>
               <p className="text-sm text-muted-foreground leading-relaxed mb-6">
                 Transformando a gestão jurídica com tecnologia inteligente.
@@ -109,8 +109,8 @@ export function Footer() {
                 </li>
                 <li className="flex gap-3">
                   <Mail className="w-4 h-4 text-primary flex-shrink-0 mt-0.5" />
-                  <a href="mailto:contato@lawtech.com.br" className="text-muted-foreground hover:text-primary transition-colors">
-                    contato@lawtech.com.br
+                  <a href="mailto:contato@hamu.com.br" className="text-muted-foreground hover:text-primary transition-colors">
+                    contato@hamu.com.br
                   </a>
                 </li>
                 <li className="flex gap-3">
@@ -125,7 +125,7 @@ export function Footer() {
           <div className="border-t border-border pt-8">
             <div className="flex flex-col sm:flex-row justify-between items-center gap-4">
               <p className="text-sm text-muted-foreground">
-                © {currentYear} LawTech Brasil. Todos os direitos reservados.
+                © {currentYear} Hamu Brasil. Todos os direitos reservados.
               </p>
               <div className="flex gap-6 text-sm">
                 <Link href="#" className="text-muted-foreground hover:text-primary transition-colors">

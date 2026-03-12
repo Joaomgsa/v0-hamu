@@ -39,7 +39,7 @@ export function Navbar() {
               <Scale className="w-4 h-4 text-primary-foreground" />
             </div>
             <span className="font-bold text-foreground text-lg tracking-tight">
-              LawTech <span className="text-primary">Brasil</span>
+              Hamu <span className="text-primary">Brasil</span>
             </span>
           </div>
 

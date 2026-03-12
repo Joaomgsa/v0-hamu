@@ -7,11 +7,11 @@ const _geist = Geist({ subsets: ["latin"] });
 const _geistMono = Geist_Mono({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: 'LawTech Brasil — Gestão de Processos Trabalhistas',
+  title: 'Hamu Brasil — Gestão de Processos Trabalhistas',
   description: 'Plataforma SaaS B2B para automação de compliance trabalhista. Gerencie processos judiciais, prazos, audiências, documentos e analytics preditivos em um único lugar.',
   generator: 'v0.app',
   keywords: ['gestão jurídica', 'processos trabalhistas', 'compliance', 'legal tech', 'advogado', 'CLT'],
-  authors: [{ name: 'LawTech Brasil' }],
+  authors: [{ name: 'Hamu Brasil' }],
   themeColor: '#1b5e88',
 }
 
