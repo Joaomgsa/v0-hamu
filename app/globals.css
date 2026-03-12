@@ -5,7 +5,7 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  /* LawTech Brasil — azul petróleo, areia clara, grafite, verde de status */
+  /* Hamu Brasil — azul petróleo, areia clara, grafite, verde de status */
   --background: oklch(0.97 0.012 82);
   --foreground: oklch(0.18 0.025 245);
   --card: oklch(1 0 0);
