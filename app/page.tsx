@@ -1,5 +1,5 @@
 import { Navbar } from '@/components/lawtech/navbar';
-import { Hero } from '@/components/lawtech/hero';
+import { HeroSection } from '@/components/lawtech/hero';
 import { DashboardSection } from '@/components/lawtech/dashboard-section';
 import { FeaturesGrid } from '@/components/lawtech/features-grid';
 import { ValueHighlights } from '@/components/lawtech/value-highlights';
@@ -11,7 +11,7 @@ export default function Home() {
   return (
     <main className="min-h-screen bg-background">
       <Navbar />
-      <Hero />
+      <HeroSection />
       <DashboardSection />
       <FeaturesGrid />
       <ValueHighlights />
