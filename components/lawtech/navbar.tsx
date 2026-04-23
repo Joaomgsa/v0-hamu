@@ -16,11 +16,19 @@ import {
   Menu,
   X,
   Building2,
+  Eye,
 } from "lucide-react"
 
-import type { AppSessionUser } from "@/lib/auth/roles"
+import type { AppSessionUser, UserRole } from "@/lib/auth/roles"
 
-const navLinks = [
+const MONITORING_ROLES: UserRole[] = [
+  "GESTOR_JURIDICO",
+  "ADVOGADO_RESPONSAVEL",
+  "ASSISTENTE_JURIDICO",
+  "ADMIN_PLATAFORMA",
+]
+
+const baseNavLinks = [
   { label: "Processos", href: "/cases", icon: LayoutDashboard },
   { label: "Prazos", href: "#prazos", icon: Clock },
   { label: "Audiências", href: "#audiencias", icon: CalendarDays },
@@ -29,12 +37,21 @@ const navLinks = [
   { label: "Configurações", href: "#configuracoes", icon: Settings },
 ]
 
+function getNavLinks(user?: AppSessionUser) {
+  const links = [...baseNavLinks]
+  if (user && MONITORING_ROLES.includes(user.role)) {
+    links.splice(1, 0, { label: "Monitoramento", href: "/cases/monitoring", icon: Eye })
+  }
+  return links
+}
+
 type NavbarProps = {
   user?: AppSessionUser
 }
 
 export function Navbar({ user }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false)
+  const navLinks = getNavLinks(user)
   const initials = user?.name
     ?.split(" ")
     .slice(0, 2)

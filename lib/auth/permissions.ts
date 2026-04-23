@@ -10,6 +10,11 @@ export const CASE_ACTIONS = {
   AGREEMENT_REGISTER: "agreement:register",
   AGREEMENT_APPROVE: "agreement:approve",
   DOCUMENT_SIGN: "document:sign",
+  MONITORING_READ: "monitoring:read",
+  MONITORING_CREATE: "monitoring:create",
+  MONITORING_PAUSE: "monitoring:pause",
+  MONITORING_DELETE: "monitoring:delete",
+  MONITORING_QUERY_MANUAL: "monitoring:query:manual",
 } as const
 
 export type CourtCaseAction = (typeof CASE_ACTIONS)[keyof typeof CASE_ACTIONS]
@@ -21,6 +26,7 @@ const ROLE_PERMISSIONS: Record<UserRole, CourtCaseAction[]> = {
     CASE_ACTIONS.MOVEMENT_REGISTER,
     CASE_ACTIONS.DEADLINE_MANAGE,
     CASE_ACTIONS.DOCUMENT_UPLOAD,
+    CASE_ACTIONS.MONITORING_READ,
   ],
   ADVOGADO_RESPONSAVEL: [
     CASE_ACTIONS.PROCESS_READ,
@@ -31,6 +37,11 @@ const ROLE_PERMISSIONS: Record<UserRole, CourtCaseAction[]> = {
     CASE_ACTIONS.DOCUMENT_UPLOAD,
     CASE_ACTIONS.AGREEMENT_REGISTER,
     CASE_ACTIONS.DOCUMENT_SIGN,
+    CASE_ACTIONS.MONITORING_READ,
+    CASE_ACTIONS.MONITORING_CREATE,
+    CASE_ACTIONS.MONITORING_PAUSE,
+    CASE_ACTIONS.MONITORING_DELETE,
+    CASE_ACTIONS.MONITORING_QUERY_MANUAL,
   ],
   GESTOR_JURIDICO: [
     CASE_ACTIONS.PROCESS_READ,
@@ -41,6 +52,11 @@ const ROLE_PERMISSIONS: Record<UserRole, CourtCaseAction[]> = {
     CASE_ACTIONS.DOCUMENT_UPLOAD,
     CASE_ACTIONS.AGREEMENT_REGISTER,
     CASE_ACTIONS.AGREEMENT_APPROVE,
+    CASE_ACTIONS.MONITORING_READ,
+    CASE_ACTIONS.MONITORING_CREATE,
+    CASE_ACTIONS.MONITORING_PAUSE,
+    CASE_ACTIONS.MONITORING_DELETE,
+    CASE_ACTIONS.MONITORING_QUERY_MANUAL,
   ],
   ADMIN_PLATAFORMA: [
     CASE_ACTIONS.PROCESS_READ,
@@ -52,6 +68,11 @@ const ROLE_PERMISSIONS: Record<UserRole, CourtCaseAction[]> = {
     CASE_ACTIONS.AGREEMENT_REGISTER,
     CASE_ACTIONS.AGREEMENT_APPROVE,
     CASE_ACTIONS.DOCUMENT_SIGN,
+    CASE_ACTIONS.MONITORING_READ,
+    CASE_ACTIONS.MONITORING_CREATE,
+    CASE_ACTIONS.MONITORING_PAUSE,
+    CASE_ACTIONS.MONITORING_DELETE,
+    CASE_ACTIONS.MONITORING_QUERY_MANUAL,
   ],
 }
 
@@ -64,7 +85,7 @@ export const ROLE_LABELS: Record<UserRole, string> = {
 }
 
 export function canPerformAction(role: UserRole, action: CourtCaseAction): boolean {
-  return ROLE_PERMISSIONS[role].includes(action)
+  return (ROLE_PERMISSIONS[role] ?? []).includes(action)
 }
 
 export function canSignDocuments(role: UserRole, oabStatus: OabStatus): boolean {
@@ -82,6 +103,15 @@ const ROUTE_RULES: PathRule[] = [
   {
     pathPrefix: "/cases/admin",
     allowedRoles: ["ADMIN_PLATAFORMA"],
+  },
+  {
+    pathPrefix: "/cases/monitoring",
+    allowedRoles: [
+      "GESTOR_JURIDICO",
+      "ADVOGADO_RESPONSAVEL",
+      "ASSISTENTE_JURIDICO",
+      "ADMIN_PLATAFORMA",
+    ],
   },
   {
     pathPrefix: "/cases/agreements/approvals",
