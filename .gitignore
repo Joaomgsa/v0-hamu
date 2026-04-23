@@ -11,3 +11,5 @@ node_modules/
 
 # Arquivos .pnpm-store
 .pnpm-store/
+
+.env
