@@ -1,0 +1,218 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─── Monitoramento CPF / OAB ──────────────────────────────────────────────────
+
+model MonitoredEntity {
+  id             String       @id @default(cuid())
+  accountId      String
+  type           EntityType
+  /// CPF ou OAB criptografado em repouso (AES-256-GCM)
+  identifier     String
+  /// SHA-256 do valor em texto plano — usado para detectar duplicatas sem descriptografar
+  identifierHash String       @default("")
+  /// Nome/descrição opcional fornecida pelo usuário
+  label          String?
+  status         EntityStatus @default(PENDING_FIRST_QUERY)
+  createdBy      String
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  queryHistory   QueryHistory[]
+  alerts         MonitoringAlert[]
+  knownProcesses KnownProcess[]
+  jobs           MonitoringJob[]
+
+  @@unique([accountId, identifier])
+  @@index([accountId, status])
+  @@index([accountId, identifierHash])
+}
+
+enum EntityType {
+  CPF
+  OAB
+}
+
+enum EntityStatus {
+  PENDING_FIRST_QUERY
+  ACTIVE
+  PAUSED
+  QUERY_FAILED
+}
+
+// ─── Histórico de Consultas ────────────────────────────────────────────────────
+
+model QueryHistory {
+  id             String      @id @default(cuid())
+  entityId       String
+  executedAt     DateTime    @default(now())
+  status         QueryStatus
+  retriesCount   Int         @default(0)
+  processesFound Int         @default(0)
+  movementsFound Int         @default(0)
+  /// Mensagem de erro em caso de falha (sem dados sensíveis)
+  errorMessage   String?
+
+  entity MonitoredEntity @relation(fields: [entityId], references: [id], onDelete: Cascade)
+
+  @@index([entityId, executedAt])
+}
+
+enum QueryStatus {
+  SUCCESS
+  FAILURE
+  IN_PROGRESS
+}
+
+// ─── Alertas ──────────────────────────────────────────────────────────────────
+
+model MonitoringAlert {
+  id               String    @id @default(cuid())
+  entityId         String
+  type             AlertType
+  /// Número CNJ do processo
+  cnjNumber        String
+  tribunal         String?
+  vara             String?
+  distributionDate DateTime?
+  movementDate     DateTime?
+  movementType     String?
+  movementContent  String?
+  /// ID do processo no módulo de Gestão, se já existir
+  linkedProcessId  String?
+  /// NULL = não lido; preenchido = lido em X data/hora
+  readAt           DateTime?
+  createdAt        DateTime  @default(now())
+
+  entity MonitoredEntity @relation(fields: [entityId], references: [id], onDelete: Cascade)
+
+  @@index([entityId, readAt])
+  @@index([entityId, type])
+}
+
+enum AlertType {
+  NEW_PROCESS
+  NEW_MOVEMENT
+}
+
+// ─── Processos e Movimentações já conhecidos (baseline para diff) ─────────────
+
+model KnownProcess {
+  id          String   @id @default(cuid())
+  entityId    String
+  cnjNumber   String
+  firstSeenAt DateTime @default(now())
+
+  entity    MonitoredEntity @relation(fields: [entityId], references: [id], onDelete: Cascade)
+  movements KnownMovement[]
+
+  @@unique([entityId, cnjNumber])
+}
+
+model KnownMovement {
+  id             String   @id @default(cuid())
+  knownProcessId String
+  /// Hash SHA-256 do conteúdo da movimentação
+  movementHash   String
+  seenAt         DateTime @default(now())
+
+  process KnownProcess @relation(fields: [knownProcessId], references: [id], onDelete: Cascade)
+
+  @@unique([knownProcessId, movementHash])
+}
+
+// ─── Fila de Jobs (DB-backed, sem Redis para MVP) ─────────────────────────────
+
+model MonitoringJob {
+  id          String    @id @default(cuid())
+  entityId    String
+  type        JobType   @default(SCHEDULED)
+  /// Quanto maior, mais prioritário. Consultas manuais recebem priority=10.
+  priority    Int       @default(0)
+  status      JobStatus @default(PENDING)
+  attempts    Int       @default(0)
+  scheduledAt DateTime  @default(now())
+  startedAt   DateTime?
+  finishedAt  DateTime?
+  /// Última mensagem de erro (sem dados sensíveis)
+  error       String?
+  createdAt   DateTime  @default(now())
+
+  entity MonitoredEntity @relation(fields: [entityId], references: [id], onDelete: Cascade)
+
+  @@index([status, priority, scheduledAt])
+}
+
+enum JobType {
+  SCHEDULED
+  MANUAL
+}
+
+enum JobStatus {
+  PENDING
+  RUNNING
+  DONE
+  FAILED
+}
+
+// ─── Gestão de Processos Judiciais ────────────────────────────────────────────
+
+model CourtCase {
+  id               String    @id @default(cuid())
+  accountId        String
+  cnjNumber        String
+  title            String
+  type             String
+  status           String    @default("EM_ANDAMENTO")
+  tribunal         String?
+  vara             String?
+  subject          String?
+  claimantName     String?
+  defendantName    String?
+  estimatedValue   Decimal?
+  distributionDate DateTime?
+  nextDeadline     DateTime?
+  responsibleId    String?
+  notes            String?
+  createdBy        String
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  movements ProcessMovement[]
+  documents ProcessDocument[]
+
+  @@unique([accountId, cnjNumber])
+  @@index([accountId, status])
+  @@index([accountId, type])
+}
+
+model ProcessMovement {
+  id          String   @id @default(cuid())
+  processId   String
+  date        DateTime
+  type        String
+  description String
+  createdBy   String
+  createdAt   DateTime @default(now())
+
+  process CourtCase @relation(fields: [processId], references: [id], onDelete: Cascade)
+
+  @@index([processId, date])
+}
+
+model ProcessDocument {
+  id         String   @id @default(cuid())
+  processId  String
+  name       String
+  url        String
+  uploadedBy String
+  createdAt  DateTime @default(now())
+
+  process CourtCase @relation(fields: [processId], references: [id], onDelete: Cascade)
+}
